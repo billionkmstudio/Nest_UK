@@ -157,7 +157,7 @@ x = await get('/zh/uk/surrey/gamma-town/schools'); check('zh schools page', x.r.
 x = await get('/zh/uk/surrey'); check('zh county page lists towns, mentions BNO', x.t.includes('/zh/uk/surrey/gamma-town') && x.t.includes('BNO') && !x.t.includes('/zh/uk/surrey/tiny"'));
 x = await get('/zh/best/safest-towns-in-surrey'); check('zh ranking page', x.r.status === 200 && x.t.includes('最安全市鎮排名') && x.t.indexOf('Beta') < x.t.indexOf('Gamma Town') || x.t.indexOf('Alpha') < x.t.indexOf('Gamma Town'));
 x = await get('/zh/uk/surrey/nowhere'); check('zh unknown town is 404', x.r.status === 404);
-x = await get('/zh/'); check('zh root is 404, not a crash', x.r.status === 404);
+x = await get('/zh/'); check('zh root redirects to the Chinese homepage /zh', x.r.status === 301 && /\/zh$/.test(x.r.headers.get('location') || ''), x.r.status);
 const sm2 = sitemapXml(D);
 check('sitemap: zh pages with hreflang alternates, thin town still out', sm2.includes('<loc>https://nestuk.co.uk/zh/uk/surrey/gamma-town/crime</loc>') && sm2.includes('xmlns:xhtml') && sm2.includes('hreflang="zh-HK" href="https://nestuk.co.uk/zh/best/safest-towns-in-surrey"') && !sm2.includes('/zh/uk/surrey/tiny'));
 check('English county page links to nothing broken: still no zh noindex leak', !(await get('/uk/surrey')).t.includes('noindex'));

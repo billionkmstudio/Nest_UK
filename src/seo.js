@@ -240,7 +240,7 @@ function layout({ title, desc, path: p, crumbs, h1, body, noindex, ld, lang = 'e
 ${hasAlt ? `<link rel="alternate" hreflang="en-GB" href="${SITE}${enPath}"><link rel="alternate" hreflang="zh-HK" href="${SITE}${zhPath}"><link rel="alternate" hreflang="x-default" href="${SITE}${enPath}">` : ''}
 ${noindex ? '<meta name="robots" content="noindex,follow">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website">
 <style>${CSS}</style>${ldAll}</head><body>
-<header><a class="brand" href="/">Nest UK</a><span>${hasAlt ? `<a href="${zh ? enPath : zhPath}" hreflang="${zh ? 'en-GB' : 'zh-HK'}">${zh ? 'English' : '中文'}</a> · ` : ''}<a href="${zh ? '/?lang=zh' : '/'}">${zh ? '查詢地址' : 'Check an address'}</a></span></header>
+<header><a class="brand" href="/">Nest UK</a><span>${hasAlt ? `<a href="${zh ? enPath : zhPath}" hreflang="${zh ? 'en-GB' : 'zh-HK'}">${zh ? 'English' : '中文'}</a> · ` : ''}<a href="${zh ? '/zh' : '/'}">${zh ? '查詢地址' : 'Check an address'}</a></span></header>
 <main><nav class="crumbs">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[0]) : '<a href="' + esc(c[1]) + '">' + esc(c[0]) + '</a>').join(' › ')}</nav>
 <h1>${esc(h1)}</h1>${body}</main>
 ${zh ? footZh(U) : footEn(U)}</body></html>`;
@@ -677,11 +677,12 @@ export function sitemapXml(arg) {
   const lm = list.map(D => D.built || '').sort().pop() || new Date().toISOString().slice(0, 10);
   const alt = u => '<xhtml:link rel="alternate" hreflang="en-GB" href="' + SITE + u + '"/><xhtml:link rel="alternate" hreflang="zh-HK" href="' + SITE + '/zh' + u + '"/><xhtml:link rel="alternate" hreflang="x-default" href="' + SITE + u + '"/>';
   const entry = (loc, u, withAlt) => '  <url><loc>' + SITE + loc + '</loc><lastmod>' + lm + '</lastmod>' + (withAlt ? alt(u) : '') + '</url>';
-  const lines = ['  <url><loc>' + SITE + '/</loc><lastmod>' + lm + '</lastmod></url>'];
+  const homeAlt = '<xhtml:link rel="alternate" hreflang="en-GB" href="' + SITE + '/"/><xhtml:link rel="alternate" hreflang="zh-HK" href="' + SITE + '/zh"/><xhtml:link rel="alternate" hreflang="x-default" href="' + SITE + '/"/>';
+  const lines = ['  <url><loc>' + SITE + '/</loc><lastmod>' + lm + '</lastmod>' + homeAlt + '</url>', '  <url><loc>' + SITE + '/zh</loc><lastmod>' + lm + '</lastmod>' + homeAlt + '</url>'];
   urls.forEach(u => { lines.push(entry(u, u, true)); lines.push(entry('/zh' + u, u, true)); });
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + lines.join('\n') + '\n</urlset>\n';
 }
-const staticSitemap = () => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + SITE + '/</loc></url>\n</urlset>\n';
+const staticSitemap = () => '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>' + SITE + '/</loc></url>\n  <url><loc>' + SITE + '/zh</loc></url>\n</urlset>\n';
 
 /* ------------------------------ all-regions page ------------------------------ */
 export function hubPage(Ds) {
