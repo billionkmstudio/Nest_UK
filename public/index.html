@@ -6,6 +6,9 @@
 <title>Nest UK – Check crime, flood risk &amp; schools by UK address</title>
 <meta name="description" content="Look up any address in England, Wales or Northern Ireland and see it on a map with crime, flood risk, schools, stations, roads, shops and sport nearby.">
 <link rel="canonical" href="https://nestuk.co.uk/">
+<link rel="alternate" hreflang="en-GB" href="https://nestuk.co.uk/">
+<link rel="alternate" hreflang="zh-HK" href="https://nestuk.co.uk/zh">
+<link rel="alternate" hreflang="x-default" href="https://nestuk.co.uk/">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#1a4fb8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -446,6 +449,7 @@ if (window.innerWidth >= 900) document.body.classList.add('two', 'landing');
   (function(){
     try{
       var l = null; try{ l = localStorage.getItem('nest-lang'); }catch(e){}
+      if (location.pathname === '/zh') l = 'zh';
       var zh = (l || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en')) === 'zh';
       var s = new Date().toLocaleDateString(zh ? 'zh-HK' : 'en-GB', {timeZone:'Europe/London', weekday:'short', day:'numeric', month:'short', year:'numeric'});
       document.getElementById('today').textContent = s;
@@ -577,7 +581,7 @@ window.NEST_SAT_TILES = '';
 window.NEST_SAT_ATTR = '';
 /* 長期水浸風險等級：EA 資料服務暫時失效，預設關閉（只顯示即時警報＋GOV.UK 連結）。找到可用網址後改成 true。 */
 window.NEST_FLOOD_BAND = false;
-window.NEST_VERSION = '1.0.32';   // 每次更新網頁時改這個版本號，會顯示在頁尾
+window.NEST_VERSION = '1.0.33';   // 每次更新網頁時改這個版本號，會顯示在頁尾
 window.NEST_BUILD = '2026-10-28';
 </script>
 <script>
@@ -2787,6 +2791,9 @@ function applyLang(){
 function setLang(l){
   state.lang = l;
   try{ localStorage.setItem('nest-lang', l); }catch(e){}
+  if (!currentQueries().length && (location.pathname === '/zh') !== (l === 'zh')){   // keep the address bar on the matching homepage
+    try{ history.replaceState(null, '', (l === 'zh' ? '/zh' : '/') + location.search); }catch(e){}
+  }
   applyLang(); syncUrl(); track('lang', l);
 }
 function sideLabel(){
@@ -2810,6 +2817,7 @@ function applyTheme(th){
   let saved = null;
   try{ saved = localStorage.getItem('nest-lang'); }catch(e){}
   state.lang = saved || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+  if (location.pathname === '/zh') state.lang = 'zh';   // Chinese homepage (served by the Worker with a Chinese <head>)
   applyLang();
   $('#lang-en').onclick = () => setLang('en');
   $('#lang-zh').onclick = () => setLang('zh');
