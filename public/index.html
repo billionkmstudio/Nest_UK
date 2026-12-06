@@ -581,7 +581,7 @@ window.NEST_SAT_TILES = '';
 window.NEST_SAT_ATTR = '';
 /* 長期水浸風險等級：EA 資料服務暫時失效，預設關閉（只顯示即時警報＋GOV.UK 連結）。找到可用網址後改成 true。 */
 window.NEST_FLOOD_BAND = false;
-window.NEST_VERSION = '1.0.34';   // 每次更新網頁時改這個版本號，會顯示在頁尾
+window.NEST_VERSION = '1.0.35';   // 每次更新網頁時改這個版本號，會顯示在頁尾
 window.NEST_BUILD = '2026-12-06';
 </script>
 <script>
@@ -958,7 +958,7 @@ const T = {
     addrLabel:'Address or postcode', ph:'e.g. M13 9WL or 10 High Street, Reading', addMore:'+ Add another address',
     radiusLabel:'Crime area around the address', r300:'300 m · 4 min walk', r600:'600 m · 8 min walk', r1609:'1 mile',
     profileLabel:'Weight the crime score for', p_balanced:'Balanced', p_driver:'I drive', p_family:'Family home', p_walker:'I walk or use public transport',
-    go:'Check area', tryEx:'Try an example:', recent:'Recent:', recent_clear:'Clear', share_btn:'Share this search', share_copied:'Link copied', share_manual:'Copy this link:', editSearch:'Edit search',
+    go:'Check area', tryEx:'Try an example:', recent:'Recent:', recent_clear:'Clear', share_btn:'Share this search', share_copied:'Link copied', share_text_cmp:'I compared {p} on Nest UK: crime, flood risk, schools and transport side by side.', share_text_one:'{p} on Nest UK: crime, flood risk, schools and transport nearby.', share_text_none:'Nest UK: check crime, flood risk and schools for any UK address.', share_manual:'Copy this link:', editSearch:'Edit search',
     needAddr:'Enter at least one address or postcode.',
     placeHint:'Place-name search: results are centred on the middle of this area. For exact answers, search a street address or postcode.',
     g_safety:'Safety', g_safety_d:'12 months of reported crime, scored for break-ins, vehicles, personal safety and nuisance.',
@@ -1074,7 +1074,7 @@ const T = {
     addrLabel:'地址或郵編', ph:'例如 M13 9WL 或 10 High Street, Reading', addMore:'+ 加多一個地址',
     radiusLabel:'罪案統計範圍', r300:'300 米 · 步行約 4 分鐘', r600:'600 米 · 步行約 8 分鐘', r1609:'1 英里',
     profileLabel:'罪案分數側重', p_balanced:'平衡', p_driver:'我揸車', p_family:'一家大細', p_walker:'我多數行路或搭車',
-    go:'開始分析', tryEx:'試用例子：', recent:'最近搜尋：', recent_clear:'清除', share_btn:'分享呢個搜尋', share_copied:'已複製連結', share_manual:'請複製呢條連結：', editSearch:'修改搜尋',
+    go:'開始分析', tryEx:'試用例子：', recent:'最近搜尋：', recent_clear:'清除', share_btn:'分享呢個搜尋', share_copied:'已複製連結', share_text_cmp:'我用 Nest UK 比較咗 {p} 嘅治安、水浸風險、學校同交通，一目了然：', share_text_one:'用 Nest UK 睇 {p} 附近嘅治安、水浸風險、學校同交通：', share_text_none:'Nest UK：輸入英國地址，即查治安、水浸風險同學校：', share_manual:'請複製呢條連結：', editSearch:'修改搜尋',
     needAddr:'請至少輸入一個地址或郵編。',
     placeHint:'地名搜尋：結果以該區中心計算。要更準確，請輸入街道地址或郵編。',
     g_safety:'治安', g_safety_d:'最近 12 個月的已報案罪案，按爆竊、車輛、人身安全和滋擾評分。',
@@ -2758,11 +2758,17 @@ function fillQueries(qs){
   ['row1', 'row2'].forEach((id, i) => { $('#' + id).hidden = !qs[i + 1]; });
   $('#addMore').hidden = !!qs[2];
 }
+function shareText(){   // the line that goes with a shared link, e.g. "I compared Woking vs Guildford on Nest UK: crime, flood risk, schools…"
+  const qs = currentQueries().map(q => q.split(',')[0].trim()).filter(Boolean);
+  const places = qs.join(state.lang === 'zh' ? ' 同 ' : ' vs ');
+  return qs.length > 1 ? t('share_text_cmp', {p:places}) : qs.length ? t('share_text_one', {p:places}) : t('share_text_none');
+}
 async function shareSearch(){
   track('share');
   syncUrl(); const url = state.shareUrl || location.href, note = $('#shareNote');
-  try{ if (navigator.share){ await navigator.share({title:'Nest UK', url}); return; } }catch(e){ if (e && e.name === 'AbortError') return; }
-  try{ await navigator.clipboard.writeText(url); note.textContent = t('share_copied'); }
+  const text = shareText();
+  try{ if (navigator.share){ await navigator.share({title:'Nest UK', text, url}); return; } }catch(e){ if (e && e.name === 'AbortError') return; }
+  try{ await navigator.clipboard.writeText(text + '\n' + url); note.textContent = t('share_copied'); }
   catch(e){ note.textContent = t('share_manual') + ' ' + url; }
   setTimeout(() => { note.textContent = ''; }, 6000);
 }
