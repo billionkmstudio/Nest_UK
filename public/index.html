@@ -581,8 +581,8 @@ window.NEST_SAT_TILES = '';
 window.NEST_SAT_ATTR = '';
 /* 長期水浸風險等級：EA 資料服務暫時失效，預設關閉（只顯示即時警報＋GOV.UK 連結）。找到可用網址後改成 true。 */
 window.NEST_FLOOD_BAND = false;
-window.NEST_VERSION = '1.0.33';   // 每次更新網頁時改這個版本號，會顯示在頁尾
-window.NEST_BUILD = '2026-10-28';
+window.NEST_VERSION = '1.0.34';   // 每次更新網頁時改這個版本號，會顯示在頁尾
+window.NEST_BUILD = '2026-12-06';
 </script>
 <script>
 /*CORE:START*/
@@ -2647,6 +2647,9 @@ function renderLayers(sc){
     ? [['home', 'g_home'], ['vehicle', 'g_vehicle'], ['person', 'g_person'], ['nuisance', 'g_nuisance']].map(x => '<span><i style="background:' + GROUP_COLOR[x[0]] + '"></i>' + esc(GROUPS[x[0]][state.lang]) + '</span>').join('') + '<span><i style="background:' + GROUP_COLOR.other + '"></i>' + esc(state.lang === 'zh' ? '其他' : 'Other') + '</span><span>' + esc(t('lg_dots')) + '</span>'
     : (state.topic === 'housing' && state.layers.has('social') && sc.counts.social != null ? '<span>' + esc(t('lg_social_size')) + '</span>' : '');
 }
+function landingLayers(){   // the live-bus chip on the London landing map; re-run when the language changes
+  $('#layers').innerHTML = LIVE_ON ? '<div class="lgrp"><b>' + esc(t('lgrp_transport')) + '</b><button type="button" class="lyr" data-layer="buslive" aria-pressed="' + state.layers.has('buslive') + '" style="--c:' + LAYERS.buslive.color + '"><i></i>' + esc(t('lg_buslive')) + (live.loaded ? ' <span class="cn">' + live.n + '</span>' : '') + '</button></div>' : '';
+}
 function showLanding(){
   const box = $('#mapcard');
   box.hidden = false;
@@ -2654,7 +2657,7 @@ function showLanding(){
   if (state.view !== '2d'){ state.view = '2d'; $('#v2d').setAttribute('aria-pressed', 'true'); $('#v3d').setAttribute('aria-pressed', 'false'); $('#mapbox').classList.remove('is3d'); }
   $('#loc').textContent = '';
   $('#ukcap').textContent = LONDON.label;
-  $('#layers').innerHTML = LIVE_ON ? '<div class="lgrp"><b>' + esc(t('lgrp_transport')) + '</b><button type="button" class="lyr" data-layer="buslive" aria-pressed="' + state.layers.has('buslive') + '" style="--c:' + LAYERS.buslive.color + '"><i></i>' + esc(t('lg_buslive')) + (live.loaded ? ' <span class="cn">' + live.n + '</span>' : '') + '</button></div>' : '';
+  landingLayers();
   $('#legend').innerHTML = '';
   updateUK(LONDON);
   if (ensureMap2d()){
@@ -2787,6 +2790,8 @@ function applyLang(){
   $('#lang-zh').setAttribute('aria-pressed', state.lang === 'zh');
   if (state.running) renderStatus();
   else if (state.items.length) render();
+  else if (document.body.classList.contains('landing')) landingLayers();
+  liveBar();   // live-bus status line and note
 }
 function setLang(l){
   state.lang = l;
