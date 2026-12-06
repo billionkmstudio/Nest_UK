@@ -238,7 +238,9 @@ function layout({ title, desc, path: p, crumbs, h1, body, noindex, ld, lang = 'e
   return `<!doctype html><html lang="${zh ? 'zh-HK' : 'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(canonical)}">
 ${hasAlt ? `<link rel="alternate" hreflang="en-GB" href="${SITE}${enPath}"><link rel="alternate" hreflang="zh-HK" href="${SITE}${zhPath}"><link rel="alternate" hreflang="x-default" href="${SITE}${enPath}">` : ''}
-${noindex ? '<meta name="robots" content="noindex,follow">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website">
+${noindex ? '<meta name="robots" content="noindex,follow">' : ''}<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:type" content="website"><meta property="og:site_name" content="Nest UK"><meta property="og:locale" content="${zh ? 'zh_HK' : 'en_GB'}">
+<meta property="og:image" content="${SITE}/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Nest UK – UK area explorer">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/og-image.png">
 <style>${CSS}</style>${ldAll}</head><body>
 <header><a class="brand" href="/">Nest UK</a><span>${hasAlt ? `<a href="${zh ? enPath : zhPath}" hreflang="${zh ? 'en-GB' : 'zh-HK'}">${zh ? 'English' : '中文'}</a> · ` : ''}<a href="${zh ? '/zh' : '/'}">${zh ? '查詢地址' : 'Check an address'}</a></span></header>
 <main><nav class="crumbs">${crumbs.map((c, i) => i === crumbs.length - 1 ? esc(c[0]) : '<a href="' + esc(c[1]) + '">' + esc(c[0]) + '</a>').join(' › ')}</nav>
@@ -658,7 +660,7 @@ ${zhRankingTable(D)}<p class="mut">這是${U.zhC}附近的罪案宗數，不是�
 function routeZh(p, D) {
   const q = p.slice(3) || '/';
   if (q === '/uk/' + D.county) return zhCountyPage(D);
-  if (q === bestPath(D)) return zhRankingPage(D);
+  if (q === bestPath(D)) return D.ranked.length ? zhRankingPage(D) : null;
   const m = q.match(new RegExp('^/uk/' + D.county + '/([a-z0-9-]+)(?:/(crime|schools|parking))?$'));
   if (!m) return null;
   const t = D.bySlug.get(m[1]);
@@ -723,7 +725,7 @@ export function route(pathname, D) {
   const p = pathname.replace(/\/+$/, '') || '/';
   if (p.startsWith('/zh/')) return routeZh(p, D);
   if (p === '/uk/' + D.county) return countyPage(D);
-  if (p === bestPath(D)) return rankingPage(D);
+  if (p === bestPath(D)) return D.ranked.length ? rankingPage(D) : null;   // no indexable place: 404, not a crash
   const m = p.match(new RegExp('^/uk/' + D.county + '/([a-z0-9-]+)(?:/(crime|schools|parking))?$'));
   if (!m) return null;
   const t = D.bySlug.get(m[1]);
