@@ -660,7 +660,7 @@ ${zhRankingTable(D)}<p class="mut">這是${U.zhC}附近的罪案宗數，不是�
 function routeZh(p, D) {
   const q = p.slice(3) || '/';
   if (q === '/uk/' + D.county) return zhCountyPage(D);
-  if (q === bestPath(D)) return zhRankingPage(D);
+  if (q === bestPath(D)) return D.ranked.length ? zhRankingPage(D) : null;
   const m = q.match(new RegExp('^/uk/' + D.county + '/([a-z0-9-]+)(?:/(crime|schools|parking))?$'));
   if (!m) return null;
   const t = D.bySlug.get(m[1]);
@@ -725,7 +725,7 @@ export function route(pathname, D) {
   const p = pathname.replace(/\/+$/, '') || '/';
   if (p.startsWith('/zh/')) return routeZh(p, D);
   if (p === '/uk/' + D.county) return countyPage(D);
-  if (p === bestPath(D)) return rankingPage(D);
+  if (p === bestPath(D)) return D.ranked.length ? rankingPage(D) : null;   // no indexable place: 404, not a crash
   const m = p.match(new RegExp('^/uk/' + D.county + '/([a-z0-9-]+)(?:/(crime|schools|parking))?$'));
   if (!m) return null;
   const t = D.bySlug.get(m[1]);

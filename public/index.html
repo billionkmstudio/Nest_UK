@@ -468,9 +468,9 @@ if (window.innerWidth >= 900) document.body.classList.add('two', 'landing');
       <form class="card" id="form" autocomplete="off">
         <label class="cap" for="q0" data-i18n="addrLabel">Address or postcode</label>
         <div style="margin-top:10px">
-          <div class="addr"><span class="chip a">A</span><input placeholder="e.g. M13 9WL or 10 High Street, Reading" type="text" id="q0" inputmode="text" data-i18n-ph="ph"></div>
-          <div class="addr rm" id="row1" hidden><span class="chip b">B</span><input placeholder="e.g. M13 9WL or 10 High Street, Reading" type="text" id="q1" data-i18n-ph="ph"><button type="button" class="linkbtn rmrow" data-row="row1" aria-label="Remove">✕</button></div>
-          <div class="addr rm" id="row2" hidden><span class="chip c">C</span><input placeholder="e.g. M13 9WL or 10 High Street, Reading" type="text" id="q2" data-i18n-ph="ph"><button type="button" class="linkbtn rmrow" data-row="row2" aria-label="Remove">✕</button></div>
+          <div class="addr"><span class="chip a">A</span><input placeholder="e.g. B15 2TT or 10 High Street, Reading" type="text" id="q0" inputmode="text" data-i18n-ph="ph"></div>
+          <div class="addr rm" id="row1" hidden><span class="chip b">B</span><input placeholder="e.g. B15 2TT or 10 High Street, Reading" type="text" id="q1" data-i18n-ph="ph"><button type="button" class="linkbtn rmrow" data-row="row1" aria-label="Remove">✕</button></div>
+          <div class="addr rm" id="row2" hidden><span class="chip c">C</span><input placeholder="e.g. B15 2TT or 10 High Street, Reading" type="text" id="q2" data-i18n-ph="ph"><button type="button" class="linkbtn rmrow" data-row="row2" aria-label="Remove">✕</button></div>
         </div>
         <button type="button" class="linkbtn" id="addMore" data-i18n="addMore">+ Add another address</button>
 
@@ -488,7 +488,7 @@ if (window.innerWidth >= 900) document.body.classList.add('two', 'landing');
 
         <div class="row">
           <button class="btn" type="submit" id="go" data-i18n="go">Check area</button>
-          <div class="ex"><span data-i18n="tryEx">Try an example:</span><button type="button" id="ex1">M13 9WL vs RG6 6UR</button></div>
+          <div class="ex"><span data-i18n="tryEx">Try an example:</span><button type="button" id="ex1">B15 2TT vs RG6 6UR</button></div>
         </div>
         <div class="recent" id="recent" hidden></div>
         <p class="msg" id="msg" role="alert" hidden></p>
@@ -581,7 +581,7 @@ window.NEST_SAT_TILES = '';
 window.NEST_SAT_ATTR = '';
 /* 長期水浸風險等級：EA 資料服務暫時失效，預設關閉（只顯示即時警報＋GOV.UK 連結）。找到可用網址後改成 true。 */
 window.NEST_FLOOD_BAND = false;
-window.NEST_VERSION = '1.0.35';   // 每次更新網頁時改這個版本號，會顯示在頁尾
+window.NEST_VERSION = '1.0.36';   // 每次更新網頁時改這個版本號，會顯示在頁尾
 window.NEST_BUILD = '2026-12-06';
 </script>
 <script>
@@ -955,7 +955,7 @@ const T = {
     brandSub:'Crime, schools & flood risk',
     heroH:'Check any UK address before you rent or buy',
     heroP:'Enter an address or postcode in England, Wales or Northern Ireland. See crime, flood risk, schools, transport and local amenities on one map. Compare up to three places side by side. Free.',
-    addrLabel:'Address or postcode', ph:'e.g. M13 9WL or 10 High Street, Reading', addMore:'+ Add another address',
+    addrLabel:'Address or postcode', ph:'e.g. B15 2TT or 10 High Street, Reading', addMore:'+ Add another address',
     radiusLabel:'Crime area around the address', r300:'300 m · 4 min walk', r600:'600 m · 8 min walk', r1609:'1 mile',
     profileLabel:'Weight the crime score for', p_balanced:'Balanced', p_driver:'I drive', p_family:'Family home', p_walker:'I walk or use public transport',
     go:'Check area', tryEx:'Try an example:', recent:'Recent:', recent_clear:'Clear', share_btn:'Share this search', share_copied:'Link copied', share_text_cmp:'I compared {p} on Nest UK: crime, flood risk, schools and transport side by side.', share_text_one:'{p} on Nest UK: crime, flood risk, schools and transport nearby.', share_text_none:'Nest UK: check crime, flood risk and schools for any UK address.', share_manual:'Copy this link:', editSearch:'Edit search',
@@ -973,6 +973,7 @@ const T = {
     finding:'Finding the location…',
     errNotFound:'We could not find that address. Try the postcode instead.',
     errScot:'Police Scotland data is not in the police.uk open data. This tool covers England, Wales and Northern Ireland.',
+    crimeGMP:'Crime figures are not shown for Greater Manchester. Greater Manchester Police has not sent street-level crime data to police.uk since July 2019, so any count here would be close to zero and misleading. Schools, transport, shops and the other information for this address are still shown.', crimeGMPlink:'Greater Manchester Police website',
     crimeScot:'Crime figures are not available for Scotland, because Police Scotland data is not part of the police.uk open data used here. Schools, transport, shops and the other information for this address are still shown.',
     errGeo:'The address lookup service did not respond. Try again in a moment.',
     unavailable:'Could not load this data.', retry:'Try again', naShort:'n/a', none:'None',
@@ -1071,7 +1072,7 @@ const T = {
     brandSub:'英國安樂窩 · 地區透視',
     heroH:'查詢地點，可以了解更多。',
     heroP:'輸入英格蘭、威爾斯或北愛爾蘭任何地址或郵編，地圖會顯示它在英國的位置，並列出周邊的治安、水浸風險、學校、火車站、道路、商鋪食肆和運動設施。最多可並排比較三個地方。',
-    addrLabel:'地址或郵編', ph:'例如 M13 9WL 或 10 High Street, Reading', addMore:'+ 加多一個地址',
+    addrLabel:'地址或郵編', ph:'例如 B15 2TT 或 10 High Street, Reading', addMore:'+ 加多一個地址',
     radiusLabel:'罪案統計範圍', r300:'300 米 · 步行約 4 分鐘', r600:'600 米 · 步行約 8 分鐘', r1609:'1 英里',
     profileLabel:'罪案分數側重', p_balanced:'平衡', p_driver:'我揸車', p_family:'一家大細', p_walker:'我多數行路或搭車',
     go:'開始分析', tryEx:'試用例子：', recent:'最近搜尋：', recent_clear:'清除', share_btn:'分享呢個搜尋', share_copied:'已複製連結', share_text_cmp:'我用 Nest UK 比較咗 {p} 嘅治安、水浸風險、學校同交通，一目了然：', share_text_one:'用 Nest UK 睇 {p} 附近嘅治安、水浸風險、學校同交通：', share_text_none:'Nest UK：輸入英國地址，即查治安、水浸風險同學校：', share_manual:'請複製呢條連結：', editSearch:'修改搜尋',
@@ -1089,6 +1090,7 @@ const T = {
     finding:'正在搵地點…',
     errNotFound:'搵唔到這個地址，請改用郵編試試。',
     errScot:'police.uk 開放資料不包括蘇格蘭警方的數據，本工具只涵蓋英格蘭、威爾斯及北愛爾蘭。',
+    crimeGMP:'大曼徹斯特（Greater Manchester）地區不顯示罪案數字：大曼徹斯特警方自 2019 年 7 月起未有向 police.uk 提供街道罪案資料，顯示出來的數字會接近零，容易誤導。這個地址的學校、交通、商店等其他資料仍然會顯示。', crimeGMPlink:'大曼徹斯特警方網站',
     crimeScot:'由於蘇格蘭警方的資料不屬於 police.uk 公開資料，這裡沒有蘇格蘭的罪案數字。這個地址的學校、交通、商店等其他資料仍然會顯示。',
     errGeo:'地址查詢服務沒有回應，請稍後再試。',
     unavailable:'載入不到這項資料。', retry:'再試一次', naShort:'不適用', none:'沒有',
@@ -1295,8 +1297,13 @@ async function fetchMonth(geo, month, capped){
   const j = await r.json();
   return {list:j.map(x => ({c:x.category, la:+x.location.latitude, ln:+x.location.longitude, s:(x.location.street && x.location.street.name) || ''}))};
 }
+// Greater Manchester Police has sent no data to police.uk since July 2019, so its ten boroughs would show near-zero crime.
+const GMP_LAD = new Set(['E08000001','E08000002','E08000003','E08000004','E08000005','E08000006','E08000007','E08000008','E08000009','E08000010']);
+const GMP_NAMES = new Set(['Bolton','Bury','Manchester','Oldham','Rochdale','Salford','Stockport','Tameside','Trafford','Wigan']);
+function gmpArea(geo){ return !!geo && (GMP_LAD.has(geo.lad) || GMP_NAMES.has(geo.district)); }
 async function loadCrimes(item){
   const months = item.months;
+  if (gmpArea(item.geo)){ item.crime = {raw:{}, months, done:0, total:0, failed:0, capped:false}; item.mod.crime = 'na'; item.crimeNA = 'gmp'; return; }
   if (item.geo.country === 'Scotland'){ item.crime = {raw:{}, months, done:0, total:0, failed:0, capped:false}; item.mod.crime = 'na'; return; }
   item.crime = {raw:{}, months, done:0, total:months.length, failed:0, capped:false};
   const C = item.crime;
@@ -1706,7 +1713,7 @@ function distLine(m){ return fmtDist(m) + ' · ' + t('walk', {n:walkMin(m)}); }
 
 function safetyHTML(d){
   const item = d.item, an = d.an;
-  if (item.mod.crime === 'na') return '<article class="card">' + head(item, item.geo.place) + '<p>' + esc(t('crimeScot')) + '</p></article>';
+  if (item.mod.crime === 'na') return '<article class="card">' + head(item, item.geo.place) + '<p>' + esc(t(item.crimeNA === 'gmp' ? 'crimeGMP' : 'crimeScot')) + '</p>' + (item.crimeNA === 'gmp' ? '<p><a href="https://www.gmp.police.uk/" target="_blank" rel="noopener">' + esc(t('crimeGMPlink')) + '</a></p>' : '') + '</article>';
   if (!an) return unavailableCard(item, 'crime');
   const top = an.cats[0];
   const worst = GROUP_ORDER.slice().sort((a, b) => an.groups[b].score - an.groups[a].score)[0];
@@ -2863,7 +2870,7 @@ function applyTheme(th){
     $('input', r).value = ''; r.hidden = true; $('#addMore').hidden = false;
   });
   $('#ex1').onclick = () => {
-    $('#q0').value = 'M13 9WL'; $('#q1').value = 'RG6 6UR';
+    $('#q0').value = 'B15 2TT'; $('#q1').value = 'RG6 6UR';
     $('#row1').hidden = false;
   };
   $$('input[name=radius]').forEach(r => r.onchange = () => { state.radius = +r.value; syncUrl(); if (!state.running && state.items.length) render(); });
