@@ -99,3 +99,15 @@ Things to know:
 - **Council against housing association is only shown where the Census agrees with the council's own stock** (`cr: 1` in `social-housing.json`, 144 of 296 authorities). The Census asks households who their landlord is, and where a council handed its homes to a housing association many tenants still answer "council": Surrey Heath 477 against 11 homes the council owns, Salford 13,599 against 1,207. Where the council still owns homes the two agree within 1% overall (1,554,543 Census against 1,544,554 MHCLG across 157 authorities). The rule is in `councilSplitReliable` (within 20%, at least 1,000 council homes). Elsewhere only council plus housing association is shown.
 - Wales has no MHCLG figures here, so Wales shows the total only.
 - A dot is the population-weighted centre of an output area, not a house. Shared ownership is counted in the figures but has no dots of its own.
+
+## MCP server (`/mcp`)
+
+Lets Claude, ChatGPT, Cursor and other AI apps look up an area. One read-only tool, `area_summary(place)`; no login. How to connect: `/connect`.
+
+- `src/mcp.js` – protocol (2026-07-28, and the older `initialize` versions), place lookup and the tool.
+- `src/crime-score.js` – the site's crime score. **If you change the scoring in `public/index.html`, change it here too**; the test compares them.
+- `scripts/build-school-tiles.mjs` – cuts `schools.json` into `public/data/school-tiles/`. Run by the GIAS workflow.
+- `scripts/build-rents.mjs` and `update-rents.yml` – build `public/data/rents.json` from the ONS rent workbook on the 26th of each month. Until that file exists the tool says rent is not loaded and links to the ONS page.
+- Test: `node scripts/test-mcp.mjs`.
+
+Usage is counted in the `nest_events` dataset under index `mcp`: blob2 is `connect`, `postcode`, `outcode`, `place` or `error`, blob3 is the app name. Places are never stored in it.

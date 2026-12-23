@@ -8,6 +8,7 @@
 //   /uk, /uk/..., /best/..., /sitemap.xml  SEO pages from public/data/areas/<region>.json (src/seo.js)
 //   /api/weather  3-day forecast (MET Norway), edge-cached
 //   /api/e  anonymous usage counts (Workers Analytics Engine, binding EVENTS), see src/events.js
+//   /mcp  MCP server for Claude, ChatGPT, Cursor (src/mcp.js); how to connect: public/connect.html
 //   /api/overpass?kind=edu|extra|life|roads|bus|cars|park  OpenStreetMap places, edge-cached
 // Same origin as the page, so no CORS handling is needed.
 
@@ -17,6 +18,7 @@ import { zhHome } from './home-zh.js';
 import { withSecurityHeaders } from './security-headers.js';
 import { summariseForecast } from './weather.js';
 import { eventPoint } from './events.js';
+import { mcp } from './mcp.js';
 
 const json = (obj, status = 200, extra = {}) =>
   new Response(JSON.stringify(obj), {
@@ -545,6 +547,7 @@ async function weather(request, env, ctx, url) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/mcp') return mcp(request, env, ctx, { crimeLastUpdated, policeJSON, squarePoly, snap, hpiTry, hpiMonths, slugCandidates });
     if (url.pathname === '/api/buses') return buses(request, env, ctx, url);
     if (url.pathname === '/api/hpi') return hpi(request, env, ctx, url);
     if (url.pathname === '/api/flood') return flood(request, env, ctx, url);
