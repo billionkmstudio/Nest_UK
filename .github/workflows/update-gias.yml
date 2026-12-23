@@ -34,18 +34,21 @@ jobs:
       - name: Build the school lookup
         run: node scripts/build-gias.mjs gias.csv
 
+      - name: Cut into map tiles for the MCP tool
+        run: node scripts/build-school-tiles.mjs
+
       - name: Test
         run: node scripts/test-gias.mjs
 
       - name: Commit if changed
         run: |
           # "git status" also sees a brand-new (untracked) file; "git diff" would not.
-          if [ -z "$(git status --porcelain -- public/data/schools.json)" ]; then
+          if [ -z "$(git status --porcelain -- public/data/schools.json public/data/school-tiles)" ]; then
             echo "No change in school data."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add public/data/schools.json
+            git add public/data/schools.json public/data/school-tiles
             git commit -m "Update GIAS school data"
             git push
           fi

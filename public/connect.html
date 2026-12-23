@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use Nest UK in Claude, ChatGPT and Cursor | Nest UK</title>
+<meta name="description" content="Connect Nest UK to your AI app and ask about crime, schools, rent and house prices for a UK postcode or town.">
+<link rel="canonical" href="https://nestuk.co.uk/connect">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#edf0f3;--surface:#fff;--ink:#12202c;--muted:#566676;--line:#d3dbe2;--accent:#1a4fb8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c141c;--surface:#131f2a;--ink:#e6edf3;--muted:#93a4b4;--line:#273746;--accent:#7aaeff;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+a{color:var(--accent)}
+.brand{display:inline-block;font-weight:800;font-size:19px;text-decoration:none;color:var(--ink);margin-bottom:18px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;margin:0 0 8px}
+h2{font-size:19px;margin:28px 0 6px}
+p,li{color:var(--ink)}
+ul{padding-left:20px}
+.mut{color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 18px 18px}
+.addr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+code,pre{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+code{padding:2px 6px;overflow-wrap:anywhere}.addr code{padding:10px 12px;font-size:16px}
+pre{padding:12px;overflow-x:auto;margin:8px 0}pre code{border:0;padding:0;background:none}
+button{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--surface);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card+.card{margin-top:18px}footer{margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="/">Nest UK</a>
+<h1>Ask your AI app about a UK area</h1>
+<p class="mut">在 Claude、ChatGPT 或 Cursor 直接查詢英國地區資料 · <a href="#zh">中文說明</a></p>
+
+<div class="card">
+<h2>Server address</h2>
+<div class="addr"><code id="u">https://nestuk.co.uk/mcp</code><button type="button" id="copy">Copy</button></div>
+<p>In your AI app, add a custom connector (also called a remote MCP server) and paste this address. It is free, and there is no account or key: choose “no authentication” if asked. Some apps only allow custom connectors on certain plans.</p>
+<p>For Cursor, add this to <code>mcp.json</code>:</p>
+<pre><code>{ "mcpServers": { "nest-uk": { "url": "https://nestuk.co.uk/mcp" } } }</code></pre>
+
+<h2>Then ask</h2>
+<ul>
+<li>Is Guildford or Camberley better for a family with young children?</li>
+<li>What are crime and rent like near B15 2TT?</li>
+</ul>
+
+<h2>What it returns</h2>
+<p>Recorded crime within 600 m over 12 months, the nearest state schools, and average rent and house prices for the council area. Crime excludes Scotland and Greater Manchester, schools cover England, and rents cover England and Wales. It has no Ofsted grades, catchment areas or property listings.</p>
+<p>Open data can be incomplete or delayed, and AI apps can misread it. Check the full report on Nest UK, and visit the area, before you decide.</p>
+</div>
+
+<div class="card" id="zh" lang="zh-HK">
+<h2>中文說明</h2>
+<p>在你的 AI 應用程式加入「自訂連接器」（custom connector，或稱 remote MCP server），貼上以上網址即可。免費，毋須註冊或金鑰；如被問及驗證方式，選擇「不需要驗證」。部分應用程式只在指定計劃提供自訂連接器。</p>
+<p>之後可以直接用中文問：</p>
+<ul>
+<li>Guildford 和 Camberley，哪區較適合有小朋友的家庭？</li>
+<li>B15 2TT 附近的治安和租金怎樣？</li>
+</ul>
+<p>會提供 600 米內過去 12 個月的罪案、最近的公立學校，以及所屬議會地區的平均租金和樓價。罪案不包括蘇格蘭和大曼徹斯特，學校只限英格蘭，租金只限英格蘭及威爾斯。不包括 Ofsted 評級、校網或放盤。</p>
+<p>公開資料可能不完整或有延遲，AI 亦可能理解錯誤。決定前請查看 Nest UK 完整報告，並親身到該區視察。</p>
+</div>
+<footer class="mut">© 2026 Billion Studio · Nest UK MCP v0.1.0 · <a href="mailto:info@billionstudio.app">info@billionstudio.app</a> · <a href="/privacy">About &amp; privacy</a></footer>
+</main>
+<script>
+document.getElementById('copy').onclick = async e => {
+  const b = e.currentTarget, u = document.getElementById('u');
+  try { await navigator.clipboard.writeText(u.textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren(u); b.textContent = 'Selected'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+};
+</script>
+</body>
+</html>

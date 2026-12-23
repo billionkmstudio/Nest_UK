@@ -1,0 +1,48 @@
+name: Update private rent data
+
+# Rebuilds public/data/rents.json (average private rent per council area, England and Wales) from the ONS
+# Price Index of Private Rents. ONS publishes in the second half of each month, so this runs on the 26th, and on demand.
+on:
+  schedule:
+    - cron: '23 6 26 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Download the latest ONS workbook
+        run: |
+          UA='Mozilla/5.0 (compatible; NestUK/1.0; +https://nestuk.co.uk)'
+          PAGE=https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics
+          file=$(curl -fsSL --retry 2 -A "$UA" "$PAGE" | grep -oE '/file\?uri=[^"]+\.xlsx' | head -n 1)
+          test -n "$file" || { echo "No workbook link found on $PAGE"; exit 1; }
+          echo "Downloading https://www.ons.gov.uk$file"
+          curl -fsSL --retry 2 -A "$UA" -o rents.xlsx "https://www.ons.gov.uk$file"
+
+      - name: Install build tools
+        run: npm install --prefix scripts --no-audit --no-fund
+
+      - name: Build
+        run: node scripts/build-rents.mjs rents.xlsx
+
+      - name: Commit if changed
+        run: |
+          if [ -z "$(git status --porcelain -- public/data/rents.json)" ]; then
+            echo "No change in rent data."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/rents.json
+            git commit -m "Update private rent data"
+            git push
+          fi
