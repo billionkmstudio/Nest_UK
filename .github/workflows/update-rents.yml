@@ -24,10 +24,18 @@ jobs:
         run: |
           UA='Mozilla/5.0 (compatible; NestUK/1.0; +https://nestuk.co.uk)'
           PAGE=https://www.ons.gov.uk/economy/inflationandpriceindices/datasets/priceindexofprivaterentsukmonthlypricestatistics
-          file=$(curl -fsSL --retry 2 -A "$UA" "$PAGE" | grep -oE '/file\?uri=[^"]+\.xlsx' | head -n 1)
-          test -n "$file" || { echo "No workbook link found on $PAGE"; exit 1; }
-          echo "Downloading https://www.ons.gov.uk$file"
-          curl -fsSL --retry 2 -A "$UA" -o rents.xlsx "https://www.ons.gov.uk$file"
+          # The page lists every edition, newest first. Its first link can be a "/current/" address that does not exist,
+          # so try the first few until one really is a workbook (.xlsx files are zip files and start with "PK").
+          curl -fsSL --retry 2 -A "$UA" -o page.html "$PAGE"
+          grep -oE '/file\?uri=[^"]+\.xlsx' page.html | awk '!seen[$0]++' > links.txt || true
+          echo "$(wc -l < links.txt) workbook links on the page"
+          for file in $(sed -n 1,4p links.txt); do
+            echo "Trying https://www.ons.gov.uk$file"
+            if curl -fsSL --retry 2 -A "$UA" -o rents.xlsx "https://www.ons.gov.uk$file" && [ "$(head -c 2 rents.xlsx)" = PK ]; then
+              echo "Downloaded $(wc -c < rents.xlsx) bytes"; exit 0
+            fi
+          done
+          echo "No workbook could be downloaded from $PAGE"; exit 1
 
       - name: Install build tools
         run: npm install --prefix scripts --no-audit --no-fund
